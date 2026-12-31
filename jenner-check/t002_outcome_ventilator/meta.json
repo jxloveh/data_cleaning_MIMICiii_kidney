@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_outcome_ventilator",
+  "source_file": "outcome_ventilator.sas",
+  "source_blob_sha": "f1244170c3c96f2c5a25635d9af8d4d685c27dc5",
+  "source_commit": "611e01ae5972e51b9f1614520c6afa8a66be15d3",
+  "notes": "Leading portion of outcome_ventilator.sas; PROC IMPORT of CSVs replaced by small inline datalines tables with the same columns, libname path set to '.', analysis steps unchanged."
+}

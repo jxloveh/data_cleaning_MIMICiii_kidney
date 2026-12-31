@@ -1,0 +1,28 @@
+                                                   The Jenner System             08:07 Thursday, December 31, 2026     1
+
+                                                                                                h
+                                                                                                o
+                                                                                                s
+                                                                                                p
+                                                                                                i
+                                                                                                t
+                                                                                                a
+                                                                                                l
+                                                                                            r   _
+                                                                                            e   e
+           s       i                                                                        s   x
+           u       c                            c                    s                      u   p
+           b       u                            h                    t              v v     l   i
+           j  h    s                            a                    o              a a w   t s r
+        r  e  a    t     i                      r                    r              l l a   s t e
+        o  c  d    a     t                      t                    e       v      u u r e t o _        l
+        w  t  m    y     e                      t                    t c     a      e e n r a p f        a
+      O _  _  _    _     m                      i                    i g     l      n u i r t p l        b
+      b i  i  i    i     i                      m                    m i     u      u o n o u e a        e
+      s d  d  d    d     d                      e                    e d     e      m m g r s d g        l
+
+      1 1 10 100 1000    720   01JAN2150:08:00:00   01JAN2150:08:05:00 1 Ventilator 1   0 0     0 Ventilator Type
+      2 2 10 100 1000    720   01JAN2150:20:00:00   01JAN2150:20:05:00 1 Ventilator 1   0 0     0 Ventilator Type
+      3 3 11 101 1002 223848   05JAN2150:10:00:00   05JAN2150:10:05:00 1 Ventilator 2   0 0     1 Ventilator Type
+      4 5 14 104 1006 227565   08JAN2150:13:00:00   08JAN2150:13:05:00 1 Ventilator 1   0 0     0 Ventilator Mode
+

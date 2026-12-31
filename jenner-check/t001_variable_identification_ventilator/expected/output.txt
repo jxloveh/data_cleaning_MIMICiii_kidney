@@ -1,0 +1,21 @@
+                                                   The Jenner System             08:07 Thursday, December 31, 2026     1
+
+                                                   The FREQ Procedure
+
+                                                                 Cumulative    Cumulative
+                              itemid    Frequency     Percent     Frequency      Percent
+                              -----------------------------------------------------------
+                                 720           2       40.00             2        40.00
+                                 721           1       20.00             3        60.00
+                              223848           1       20.00             4        80.00
+                              227565           1       20.00             5       100.00
+                                                   The Jenner System             08:07 Thursday, December 31, 2026     2
+
+                   subject_    hadm_    icustay_
+            Obs       id         id        id       itemid               charttime      value       valuenum
+
+             1        10        100       1000         720      01JAN2150:08:00:00    Ventilator        1
+             2        10        100       1001         721      03JAN2150:09:00:00    Ventilator        2
+             3        11        101       1002      223848      05JAN2150:10:00:00    Ventilator        1
+             4        14        104       1006      227565      08JAN2150:13:00:00    Ventilator        1
+

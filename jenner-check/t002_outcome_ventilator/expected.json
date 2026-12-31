@@ -1,0 +1,17 @@
+{
+  "_captured_at": "2026-12-31T08:07:43.685498Z",
+  "_captured_run_id": "r_c107a574fb004d319798d78edfb9871c",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set KIDNEY.VENTILATOR has 3 observations and 12 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

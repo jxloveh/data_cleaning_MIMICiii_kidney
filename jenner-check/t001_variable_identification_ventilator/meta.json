@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_variable_identification_ventilator",
+  "source_file": "variable_identification.sas",
+  "source_blob_sha": "5934fe15cad700f58f16773edfeee50917433d00",
+  "source_commit": "611e01ae5972e51b9f1614520c6afa8a66be15d3",
+  "notes": "Leading portion of variable_identification.sas; PROC IMPORT of CSVs replaced by small inline datalines tables with the same columns, libname path set to '.', analysis steps unchanged."
+}

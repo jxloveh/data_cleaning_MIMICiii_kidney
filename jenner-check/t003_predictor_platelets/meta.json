@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_predictor_platelets",
+  "source_file": "predictor_platelets.sas",
+  "source_blob_sha": "8f825062b54c37b45698284d5f17bd2be712fc01",
+  "source_commit": "611e01ae5972e51b9f1614520c6afa8a66be15d3",
+  "notes": "Leading portion of predictor_platelets.sas; PROC IMPORT of CSVs replaced by small inline datalines tables with the same columns, libname path set to '.', analysis steps unchanged."
+}

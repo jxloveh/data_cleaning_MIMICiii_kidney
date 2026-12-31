@@ -1,0 +1,177 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          * 10/05/18;
+4          LIBNAME kidney '.';
+NOTE: Libref KIDNEY was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_a41c81f808dc4c4585f24765bcd7a592
+5
+6          * Stand-in for the PROC IMPORT of chartevents_kidney.csv and d_items.csv: a few rows with the same columns;
+7          data work.chartevents;
+8          infile datalines dsd truncover;
+9          input subject_id hadm_id icustay_id itemid charttime :datetime20. value :$20. valuenum;
+10         format charttime datetime20.;
+11         datalines;
+20         ;
+21         run;
+
+NOTE: The data set WORK.CHARTEVENTS has 8 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+22
+23         data work.items;
+24         infile datalines dsd truncover;
+25         input itemid label :$40.;
+26         datalines;
+34         ;
+35         run;
+
+NOTE: The data set WORK.ITEMS has 7 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+36
+37         ** ventilator;
+38         data items_ventilator;
+39            set items;
+40            if index(upcase(label),upcase("ventilator"))>0;
+41         run;
+
+NOTE: There were 7 observations read from the data set WORK.ITEMS.
+NOTE: The data set WORK.ITEMS_VENTILATOR has 5 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+42
+43         proc freq data = chartevents (where = (itemid IN (720, 721, 722, 3681, 3689,
+44         227565, 227566, 223848, 223849, 13977)));
+45         table itemid;
+46         run;
+NOTE: There were 5 observations read from the data set WORK.CHARTEVENTS.
+      WHERE itemid in (720, 721, 722, 3681, 3689, 227565, 227566, 223848, 223849, 13977);
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+47         * have observations: 720, 721, 722, 227565, 227566, 223848, 223849;
+48         * 3681, 3689, 13977 have no observations;
+49
+50         DATA sub_ventilator (WHERE=(itemid IN (720, 721, 722, 227565, 227566, 223848, 223849)));
+51         SET chartevents;
+52         RUN;
+
+NOTE: There were 8 observations read from the data set WORK.CHARTEVENTS.
+NOTE: The data set WORK.SUB_VENTILATOR has 5 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+53         PROC SORT DATA=sub_ventilator;
+54         BY icustay_id charttime;
+55         RUN;
+NOTE: There were 5 observations read from the data set WORK.SUB_VENTILATOR.
+NOTE: The data set WORK.SUB_VENTILATOR has 5 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+56         PROC SORT DATA=sub_ventilator NODUPKEY out=sub_ventilator1;
+57         BY icustay_id;
+58         RUN;
+NOTE: There were 5 observations read from the data set WORK.SUB_VENTILATOR.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set WORK.SUB_VENTILATOR1 has 4 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+59         PROC SORT DATA=sub_ventilator1;
+60         by subject_id;
+61         * a subject_id can have multiple icustay_id;
+62         proc print data=sub_ventilator1;
+NOTE: There were 4 observations read from the data set WORK.SUB_VENTILATOR1.
+NOTE: The data set WORK.SUB_VENTILATOR1 has 4 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+63         run;
+
+NOTE: There were 4 observations read from the data set WORK.SUB_VENTILATOR1.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+64         * 120 rows;
+65         PROC SORT DATA=sub_ventilator1 nodupkey out=sub_Ventilator2;
+66         BY subject_id;
+67         RUN;
+NOTE: There were 4 observations read from the data set WORK.SUB_VENTILATOR1.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set WORK.SUB_VENTILATOR2 has 3 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+68         * 111 rows - 9 dupe rows were deleted;
+69
+70
+71         ** intubation;
+72         data items_intubation;
+73            set items;
+74            if index(upcase(label),upcase("intubation"))>0;
+75         run;
+
+NOTE: There were 7 observations read from the data set WORK.ITEMS.
+NOTE: The data set WORK.ITEMS_INTUBATION has 1 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+76
+77         data sub_intubation (where=(itemid=226814));
+78         set chartevents; run;
+
+NOTE: There were 8 observations read from the data set WORK.CHARTEVENTS.
+NOTE: The data set WORK.SUB_INTUBATION has 2 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+79         proc sort data=sub_intubation;
+80         by subject_id icustay_id charttime; run;
+NOTE: There were 2 observations read from the data set WORK.SUB_INTUBATION.
+NOTE: The data set WORK.SUB_INTUBATION has 2 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+81         proc sort data=sub_intubation nodupkey out=sub_intubation1;
+82         by subject_id; run;
+NOTE: There were 2 observations read from the data set WORK.SUB_INTUBATION.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set WORK.SUB_INTUBATION1 has 1 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+83         * 31 rows;

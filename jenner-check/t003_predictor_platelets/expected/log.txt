@@ -1,0 +1,449 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          * starting 11/13/18;
+4          * This program is about 2 variables for platelets;
+5          * using 12-hr timepoint instead of 6;
+6          * no analyses using summary measures for this predictor;
+7
+8          LIBNAME kidney '.';
+NOTE: Libref KIDNEY was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_117012718d98422fa74848f20d16039d
+9
+10         * Stand-in for the four PROC IMPORT steps: small tables with the columns the program reads;
+11         data work.chartevents;
+12         infile datalines dsd truncover;
+13         input subject_id hadm_id icustay_id itemid charttime :datetime20. value :$12. valuenum;
+14         format charttime datetime20.;
+15         datalines;
+24         ;
+25         run;
+
+NOTE: The data set WORK.CHARTEVENTS has 8 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+26
+27         data work.icustays;
+28         infile datalines dsd truncover;
+29         input subject_id hadm_id icustay_id intime :datetime20.;
+30         format intime datetime20.;
+31         datalines;
+35         ;
+36         run;
+
+NOTE: The data set WORK.ICUSTAYS has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+37
+38         data work.d_items;
+39         infile datalines dsd truncover;
+40         input itemid label :$40.;
+41         datalines;
+45         ;
+46         run;
+
+NOTE: The data set WORK.D_ITEMS has 3 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+47
+48         data work.admissions;
+49         infile datalines dsd truncover;
+50         input subject_id hadm_id hospital_expire_flag has_chartevents_data;
+51         datalines;
+56         ;
+57         run;
+
+NOTE: The data set WORK.ADMISSIONS has 4 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+58
+59         * First, remove those rows without icustay_id (some icustay_id rows = ".") ;
+60         DATA chartevents (WHERE=(icustay_id ne .));
+61         SET chartevents;
+62         run;
+
+NOTE: There were 8 observations read from the data set WORK.CHARTEVENTS.
+NOTE: The data set WORK.CHARTEVENTS has 7 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+63
+64         data admissions (where=(has_chartevents_data = 1));
+65         set admissions;
+66         run;
+
+NOTE: There were 4 observations read from the data set WORK.ADMISSIONS.
+NOTE: The data set WORK.ADMISSIONS has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+67
+68
+69         * Sort chartevents by hadm_id ;
+70
+71         proc sort data=chartevents out=x1;
+72         by hadm_id;
+73         run;
+NOTE: There were 7 observations read from the data set WORK.CHARTEVENTS.
+NOTE: The data set WORK.X1 has 7 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+74         * Sort admissions by hadm_id ;
+75         proc sort data=admissions out=x2;
+76         by hadm_id;
+77         run;
+NOTE: There were 3 observations read from the data set WORK.ADMISSIONS.
+NOTE: The data set WORK.X2 has 3 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+78
+79         * Merge chartevents and admissions using subject_id;
+80         data x;
+81            merge x1(in=a) x2(in=b keep=subject_id hadm_id hospital_expire_flag);
+82            by hadm_id;
+83            if a;
+84         run;
+
+NOTE: There were 7 observations read from the data set WORK.X1.
+NOTE: There were 3 observations read from the data set WORK.X2.
+NOTE: The data set WORK.X has 7 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+85
+86         proc sort data=x;
+87         by itemid;
+88         run;
+NOTE: There were 7 observations read from the data set WORK.X.
+NOTE: The data set WORK.X has 7 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+89         proc sort data=d_items out=y;
+90         by itemid;
+91         run;
+NOTE: There were 3 observations read from the data set WORK.D_ITEMS.
+NOTE: The data set WORK.Y has 3 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+92
+93         * Merge chartevents+admissions with d_items ;
+94         * Select only the arterial, systolic blood pressure ;
+95         data z;
+96         merge x(in=a) y(in=b keep=itemid label);
+97         by itemid;
+98         if a and b;
+99         if itemid IN (828 227457);
+100        if value <> 0;
+101        run;
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      100:4
+
+NOTE: There were 7 observations read from the data set WORK.X.
+NOTE: There were 3 observations read from the data set WORK.Y.
+NOTE: The data set WORK.Z has 6 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+102
+103        proc freq data=z;
+104        table itemid;
+105        run;
+NOTE: There were 6 observations read from the data set WORK.Z.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+106
+107        proc sort data=z;
+108        by icustay_id;
+109        run;
+NOTE: There were 6 observations read from the data set WORK.Z.
+NOTE: The data set WORK.Z has 6 observations and 9 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+110
+111        proc sort data=z nodupkey out=zz;
+112        by icustay_id;
+113        run;
+NOTE: There were 6 observations read from the data set WORK.Z.
+NOTE: 3 observations with duplicate key values were deleted.
+NOTE: The data set WORK.ZZ has 3 observations and 9 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+114
+115        * icustay table;
+116        data icustays (keep=subject_id hadm_id icustay_id intime);
+117        set icustays;
+118        run;
+
+NOTE: There were 3 observations read from the data set WORK.ICUSTAYS.
+NOTE: The data set WORK.ICUSTAYS has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+119
+120        proc sort data= icustays;
+121        by subject_id;
+122        run;
+NOTE: There were 3 observations read from the data set WORK.ICUSTAYS.
+NOTE: The data set WORK.ICUSTAYS has 3 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+123
+124        proc sort data=icustays nodupkey out=icu;
+125        by subject_id;
+126        run;
+NOTE: There were 3 observations read from the data set WORK.ICUSTAYS.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.ICU has 3 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+127
+128        proc sort data=icu;
+129        by icustay_id;
+130        run;
+NOTE: There were 3 observations read from the data set WORK.ICU.
+NOTE: The data set WORK.ICU has 3 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+131
+132        data timeintck (keep=subject_id itemid icustay_id intime charttime timediff valuenum value hospital_expire_flag);
+133        merge icu(in=a) z(in=b);
+134        by icustay_id;
+135        if a and b;
+136        timediff = intck('minute', intime, charttime);
+137        run;
+
+NOTE: There were 3 observations read from the data set WORK.ICU.
+NOTE: There were 6 observations read from the data set WORK.Z.
+NOTE: The data set WORK.TIMEINTCK has 6 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+138
+139        proc freq data=timeintck;
+140        table itemid;
+141        run;
+NOTE: There were 6 observations read from the data set WORK.TIMEINTCK.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+142
+143        DATA lessthansix (where= (valuenum ne .));
+144        SET timeintck;
+145        BY icustay_id;
+146        ARRAY t{*} timediff;
+147        IF timediff < 720
+148        THEN OUTPUT;
+149        RUN;
+
+NOTE: There were 6 observations read from the data set WORK.TIMEINTCK.
+NOTE: The data set WORK.LESSTHANSIX has 5 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+150
+151        proc sort data=lessthansix nodupkey out=lessthan6;
+152        by icustay_id;
+153        run;
+NOTE: There were 5 observations read from the data set WORK.LESSTHANSIX.
+NOTE: 2 observations with duplicate key values were deleted.
+NOTE: The data set WORK.LESSTHAN6 has 3 observations and 9 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+154
+155        * over 6 hours;
+156        DATA oversix(where = (valuenum ne .));
+157        SET timeintck;
+158        BY icustay_id;
+159        ARRAY t{*} timediff;
+160        IF timediff >= 720
+161        THEN OUTPUT;
+162        RUN;
+
+NOTE: There were 6 observations read from the data set WORK.TIMEINTCK.
+NOTE: The data set WORK.OVERSIX has 1 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+163
+164        proc transpose data=lessthansix (keep=icustay_id valuenum)
+165        out=timeintck_w
+166        name=platelets
+167        prefix=pt;
+168        by icustay_id;
+169        run;
+NOTE: The data set WORK.TIMEINTCK_W has 3 observations and 4 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+170
+171        * Let us look at the observations before 6 hours (720 minutes);
+172        DATA before6;
+173        SET lessthansix;
+174        ARRAY t{*} timediff;
+175        DO i=1 to dim(t) WHILE (timediff le 720);
+176        OUTPUT;
+177        END;
+178        RUN;
+
+NOTE: There were 5 observations read from the data set WORK.LESSTHANSIX.
+NOTE: The data set WORK.BEFORE6 has 5 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+179
+180        DATA before6;
+181        SET before6;
+182        BY icustay_id;
+183        current = LAST.icustay_id;
+184        first = FIRST.icustay_id;
+185        RUN;
+
+NOTE: There were 5 observations read from the data set WORK.BEFORE6.
+NOTE: The data set WORK.BEFORE6 has 5 observations and 12 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+186
+187        DATA before6test (keep=icustay_id firstval first pt_currentval current);
+188        SET before6;
+189        IF first = 1 THEN DO firstval = valuenum;
+190        END;
+191        IF current=1 THEN DO pt_currentval = valuenum;
+192        END;
+193        RUN;
+
+NOTE: There were 5 observations read from the data set WORK.BEFORE6.
+NOTE: The data set WORK.BEFORE6TEST has 5 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+194
+195        DATA firstvals(keep=icustay_id firstval first);
+196        SET before6test;
+197        run;
+
+NOTE: There were 5 observations read from the data set WORK.BEFORE6TEST.
+NOTE: The data set WORK.FIRSTVALS has 5 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+198        DATA firstval(WHERE=(first ne 0));
+199        SET firstvals;
+200        RUN;
+
+NOTE: There were 5 observations read from the data set WORK.FIRSTVALS.
+NOTE: The data set WORK.FIRSTVAL has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+201
+202        DATA currentvals(keep=icustay_id pt_currentval current);
+203        SET before6test;
+204        run;
+
+NOTE: There were 5 observations read from the data set WORK.BEFORE6TEST.
+NOTE: The data set WORK.CURRENTVALS has 5 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+205        DATA currentval(WHERE=(current ne 0));
+206        SET currentvals;
+207        run;
+
+NOTE: There were 5 observations read from the data set WORK.CURRENTVALS.
+NOTE: The data set WORK.CURRENTVAL has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+208
+209        data kidney.pt_allcv (drop=current);
+210        set currentval;
+211        run;
+
+NOTE: There were 3 observations read from the data set WORK.CURRENTVAL.
+NOTE: The data set KIDNEY.PT_ALLCV has 3 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
